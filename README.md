@@ -8,7 +8,13 @@ DeepSeek Harness 桌面控制台 —— 一个基于 Electron 的整合桌面应
 
 ## 🖼️ 截图
 
-![harness-gui](docs/screenshot.png)
+**用量统计页面** —— Token 用量、缓存命中率、模型分布等图表：
+
+![用量统计](docs/screenshot.png)
+
+**Harness 界面** —— 应用内直接使用完整的 DeepSeek Harness Web GUI：
+
+![Harness 界面](docs/screenshot-web.png)
 
 ## ✨ 功能
 
