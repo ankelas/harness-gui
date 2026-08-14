@@ -16,15 +16,36 @@ function log(m) {
 
 const WEB_URL = process.env.DSH_WEB_URL || 'http://127.0.0.1:3080';
 
-// 定位 DSH CLI 入口：环境变量 > npm 全局 > PATH 命令
+// 定位 DSH CLI 入口：环境变量 > npm 全局 > npx 缓存 > PATH 命令
 function detectDshBin() {
   if (process.env.DSH_BIN) return process.env.DSH_BIN;
+  const fs2 = require('fs');
+  const path2 = require('path');
+  const os2 = require('os');
+  const { execSync } = require('child_process');
+  const candidates = [];
+  // 1. npm 全局
   try {
-    const root = require('child_process').execSync('npm root -g', { encoding: 'utf8' }).trim();
-    const candidate = require('path').join(root, '@deepseek-ai', 'dsh', 'lib', 'bin.js');
-    if (require('fs').existsSync(candidate)) return candidate;
+    const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
+    candidates.push(path2.join(root, '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
   } catch {}
-  return 'dsh';
+  // 2. npx 缓存（Windows: _npx 目录）
+  try {
+    const npxRoot = path2.join(os2.homedir(), 'AppData', 'Local', 'npm-cache', '_npx');
+    const altRoots = ['C:\\Prgram Files\\node_cache\\_npx'];
+    for (const root of [npxRoot, ...altRoots]) {
+      if (!fs2.existsSync(root)) continue;
+      const dirs = fs2.readdirSync(root);
+      for (const d of dirs) {
+        const cand = path2.join(root, d, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+        if (fs2.existsSync(cand)) candidates.push(cand);
+      }
+    }
+  } catch {}
+  for (const c of candidates) {
+    try { if (fs2.existsSync(c)) return c; } catch {}
+  }
+  return 'dsh'; // 回退到 PATH 中的 dsh 命令
 }
 const DSH_BIN = detectDshBin();
 const NODE_BIN = process.env.DSH_NODE || 'node';
