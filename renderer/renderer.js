@@ -22,7 +22,21 @@ function fmtDate(ts) {
 }
 
 function renderCards() {
-  const t = stats.totals;
+  const t = stats.totals || { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, reasoningTokens: 0, requests: 0 };
+  const empty = !stats.byDay || stats.byDay.length === 0;
+  if (empty) {
+    const cards = document.querySelector('.cards');
+    if (cards && !document.getElementById('emptyHint')) {
+      const hint = document.createElement('div');
+      hint.id = 'emptyHint';
+      hint.className = 'empty-hint';
+      hint.innerHTML = '暂无使用数据 —— 运行 DeepSeek Harness 并完成一些对话后，用量统计会自动出现';
+      cards.parentNode.insertBefore(hint, cards.nextSibling);
+    }
+  } else {
+    const hint = document.getElementById('emptyHint');
+    if (hint) hint.remove();
+  }
   const totalInput = t.inputTokens + t.cacheReadTokens;
   const hitRate = totalInput > 0 ? (t.cacheReadTokens / totalInput * 100) : 0;
   const savedPct = totalInput > 0 ? (t.cacheReadTokens / totalInput * 100) : 0;
@@ -294,6 +308,8 @@ async function refresh() {
   renderSessions();
   } finally {
     refreshing = false;
+    const t = document.getElementById('refreshTime');
+    if (t) t.textContent = '最后刷新: ' + new Date().toLocaleTimeString('zh-CN');
   }
 }
 

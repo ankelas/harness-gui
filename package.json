@@ -4,7 +4,10 @@
   "description": "DeepSeek Harness 桌面控制台：一键启停 Harness、内嵌完整 Web 界面、Token 用量与缓存命中率统计",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "screenshot": "electron screenshot.js"
   },
   "keywords": [
     "deepseek",
@@ -21,11 +24,51 @@
     "url": "https://github.com/ankelas/harness-gui.git"
   },
   "dependencies": {
-    "fzstd": "^0.1.1",
+    "@resvg/resvg-js": "^2.6.2",
     "chart.js": "^4.4.1",
-    "@resvg/resvg-js": "^2.6.2"
+    "fzstd": "^0.1.1"
   },
   "devDependencies": {
-    "electron": "^31.7.7"
+    "electron": "^31.7.7",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.ankelas.harness-gui",
+    "productName": "harness-gui",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "reader.js",
+      "renderer/**/*",
+      "icon.png",
+      "icon.ico",
+      "favicon.svg",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "harness-gui"
+    }
   }
 }

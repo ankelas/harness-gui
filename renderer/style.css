@@ -58,6 +58,7 @@ body {
 .tab:hover { color: var(--text); }
 .tab.active { background: linear-gradient(135deg, #4f8cff, #3b6fd8); color: #fff; box-shadow: 0 2px 8px rgba(79,140,255,.35); }
 .harness-control { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.refresh-time { font-size: 11px; color: var(--dim); white-space: nowrap; }
 .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); }
 .status-dot.on { background: var(--green); box-shadow: 0 0 8px rgba(52,211,153,.6); animation: pulse 2s infinite; }
@@ -98,6 +99,11 @@ body {
   background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.35);
   color: #fda4a4; padding: 10px 16px; border-radius: 10px;
   margin-bottom: 16px; font-size: 13px;
+}
+.empty-hint {
+  background: var(--panel); border: 1px dashed var(--border);
+  color: var(--muted); padding: 18px; border-radius: 10px;
+  text-align: center; font-size: 13px; margin-bottom: 20px;
 }
 
 /* ============ 统计卡片 ============ */

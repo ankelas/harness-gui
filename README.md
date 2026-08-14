@@ -6,6 +6,10 @@ DeepSeek Harness 桌面控制台 —— 一个基于 Electron 的整合桌面应
 - 🖥️ **内嵌完整 Harness Web 界面**（聊天、会话、设置等全部功能，无需浏览器）
 - 📊 **Token 用量统计**：输入/输出/推理 Token、缓存命中率、按天/小时趋势、模型分布
 
+## 🖼️ 截图
+
+![harness-gui](docs/screenshot.png)
+
 ## ✨ 功能
 
 | 功能 | 说明 |
@@ -30,6 +34,13 @@ cd harness-gui
 npm install
 npm start
 ```
+
+### 打包发布（Windows）
+```bash
+npm run dist          # 生成安装包（NSIS）到 release/ 目录
+npm run dist:portable # 或生成便携版（免安装单文件）
+```
+产物在 `release/` 目录：`harness-gui Setup x.x.x.exe`（安装版）和 `harness-gui x.x.x.exe`（便携版）。
 
 ### 环境变量（可选）
 | 变量 | 说明 | 默认值 |
