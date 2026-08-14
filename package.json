@@ -1,0 +1,31 @@
+{
+  "name": "harness-gui",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness 桌面控制台：一键启停 Harness、内嵌完整 Web 界面、Token 用量与缓存命中率统计",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "electron",
+    "token",
+    "statistics"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ankelas/harness-gui.git"
+  },
+  "dependencies": {
+    "fzstd": "^0.1.1",
+    "chart.js": "^4.4.1",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7"
+  }
+}

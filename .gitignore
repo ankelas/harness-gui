@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 运行时数据
+.userdata/
+
+# 日志
+*.log
+app.log
+verify_app.log
+
+# npm 缓存
+.npm-cache/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# 构建产物
+dist/
+out/

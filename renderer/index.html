@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>harness</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="../icon.png" alt="harness">
+      <div>
+        <h1>harness</h1>
+        <p class="brand-sub" id="dataDir">加载中…</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-view="stats" onclick="switchView('stats')">📊 用量统计</button>
+      <button class="tab" data-view="web" onclick="switchView('web')">🖥️ Harness 界面</button>
+    </div>
+    <div class="harness-control">
+      <span class="status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">检测中…</span>
+      </span>
+      <button class="btn-start" id="btnStart" onclick="startHarness()">▶ 启动 Harness</button>
+      <button class="btn-stop" id="btnStop" onclick="stopHarness()">■ 停止</button>
+      <button id="refreshBtn" onclick="refresh()" title="手动刷新统计">↻ 刷新</button>
+    </div>
+  </header>
+
+  <div class="error hidden" id="errorBox"></div>
+
+  <section class="cards" id="cards">
+    <div class="card">
+      <div class="card-top"><span class="card-icon ic-in">⇣</span><span class="card-label">总输入 Token</span></div>
+      <div class="card-value" id="totalInput">—</div>
+      <div class="card-sub">未缓存 <b id="subUncached">—</b></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon ic-out">⇡</span><span class="card-label">总输出 Token</span></div>
+      <div class="card-value" id="totalOutput">—</div>
+      <div class="card-sub">推理 <b id="subReasoning">—</b></div>
+    </div>
+    <div class="card card-hit">
+      <div class="card-top"><span class="card-icon ic-hit">⚡</span><span class="card-label">缓存命中</span></div>
+      <div class="card-value" id="totalCacheRead">—</div>
+      <div class="card-sub">省下 <b id="subSaved">—</b> 重复输入</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon ic-rate">◎</span><span class="card-label">缓存命中率</span></div>
+      <div class="card-value accent-rate" id="cacheHitRate">—</div>
+      <div class="card-sub">cacheRead / 总输入</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon ic-req">↻</span><span class="card-label">请求次数</span></div>
+      <div class="card-value" id="totalRequests">—</div>
+      <div class="card-sub"><b id="totalSessions">—</b> 个会话</div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-card span2">
+      <div class="chart-head">
+        <span class="chart-title">Token 构成</span>
+        <span class="chart-hint">扇形占比 · 可按日期切换</span>
+        <select id="daySelect" class="day-select" onchange="onDayChange()"></select>
+      </div>
+      <div class="chart-body"><canvas id="dailyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">实际消耗构成</span>
+        <span class="chart-hint">未缓存输入 + 输出</span>
+      </div>
+      <div class="chart-body"><canvas id="costChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">缓存命中率趋势</span>
+        <span class="chart-hint">按天</span>
+      </div>
+      <div class="chart-body"><canvas id="hitChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">模型分布</span>
+        <span class="chart-hint">Token 占比</span>
+      </div>
+      <div class="chart-body"><canvas id="modelChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">每小时请求量</span>
+        <span class="chart-hint">近 24 小时</span>
+      </div>
+      <div class="chart-body"><canvas id="hourChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="sessions">
+    <div class="chart-head">
+      <span class="chart-title">会话明细</span>
+      <span class="chart-hint" id="sessionCount"></span>
+    </div>
+    <div class="table-wrap">
+      <table id="sessionTable">
+        <thead><tr><th>创建时间</th><th>会话</th><th>工作目录</th><th class="num">请求</th><th class="num">输入</th><th class="num">输出</th><th class="num">缓存命中</th><th class="num">推理</th><th class="num">命中率</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="../node_modules/chart.js/dist/chart.umd.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
