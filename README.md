@@ -48,6 +48,13 @@ npm run dist:portable # 或生成便携版（免安装单文件）
 ```
 产物在 `release/` 目录：`harness-gui Setup x.x.x.exe`（安装版）和 `harness-gui x.x.x.exe`（便携版）。
 
+> **国内网络打包提示**：electron-builder 需要下载 NSIS 等工具，默认源可能超时，建议先设置镜像：
+> ```bash
+> # Windows PowerShell
+> $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-builder-binaries/'
+> npm run dist
+> ```
+
 ### 环境变量（可选）
 | 变量 | 说明 | 默认值 |
 |---|---|---|
