@@ -26,7 +26,7 @@ function detectDshBin() {
   const candidates = [];
   // 1. npm 全局
   try {
-    const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
+    const root = execSync('npm root -g', { encoding: 'utf8', windowsHide: true }).trim();
     candidates.push(path2.join(root, '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
   } catch {}
   // 2. npx 缓存（Windows: _npx 目录）
@@ -78,7 +78,7 @@ function checkPort(timeoutMs = 1200) {
 
 function getPortPid(port) {
   return new Promise((resolve) => {
-    exec('netstat -ano', (err, stdout) => {
+    exec('netstat -ano', { windowsHide: true }, (err, stdout) => {
       if (err) return resolve(null);
       const lines = String(stdout).split('\n');
       for (const line of lines) {
@@ -104,6 +104,7 @@ async function startDsh() {
       cwd: process.env.DSH_CWD || require('os').homedir(),
       env: process.env,
       detached: true,
+      windowsHide: true,
       stdio: ['ignore', 'ignore', 'pipe']
     });
     dshProc.stderr.on('data', (d) => log('dsh stderr: ' + String(d).slice(0, 300)));
@@ -133,7 +134,7 @@ async function stopDsh() {
   if (!target) return { ok: false, error: '未找到 Harness 进程（可能未运行）' };
   try {
     log('stopping harness pid=' + target);
-    spawn('taskkill', ['/pid', String(target), '/t', '/f']);
+    spawn('taskkill', ['/pid', String(target), '/t', '/f'], { windowsHide: true });
     dshProc = null;
     await new Promise(r => setTimeout(r, 1500));
     return { ok: true };
