@@ -5,6 +5,7 @@ const http = require('http');
 const { spawn, exec } = require('child_process');
 const { app, BrowserWindow, WebContentsView, ipcMain } = require('electron');
 const { loadAllStats, DSH_DIR } = require('./reader');
+const { resolveDshLauncher } = require('./dsh-launcher');
 
 const LOG = process.env.DSH_APP_LOG || path.join(require('os').tmpdir(), 'dsh-stats-app.log');
 
@@ -15,41 +16,15 @@ function log(m) {
 }
 
 const WEB_URL = process.env.DSH_WEB_URL || 'http://127.0.0.1:3080';
-
-// 定位 DSH CLI 入口：环境变量 > npm 全局 > npx 缓存 > PATH 命令
-function detectDshBin() {
-  if (process.env.DSH_BIN) return process.env.DSH_BIN;
-  const fs2 = require('fs');
-  const path2 = require('path');
-  const os2 = require('os');
-  const { execSync } = require('child_process');
-  const candidates = [];
-  // 1. npm 全局
-  try {
-    const root = execSync('npm root -g', { encoding: 'utf8', windowsHide: true }).trim();
-    candidates.push(path2.join(root, '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
-  } catch {}
-  // 2. npx 缓存（Windows: _npx 目录）
-  try {
-    const npxRoot = path2.join(os2.homedir(), 'AppData', 'Local', 'npm-cache', '_npx');
-    const altRoots = ['C:\\Prgram Files\\node_cache\\_npx'];
-    for (const root of [npxRoot, ...altRoots]) {
-      if (!fs2.existsSync(root)) continue;
-      const dirs = fs2.readdirSync(root);
-      for (const d of dirs) {
-        const cand = path2.join(root, d, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
-        if (fs2.existsSync(cand)) candidates.push(cand);
-      }
-    }
-  } catch {}
-  for (const c of candidates) {
-    try { if (fs2.existsSync(c)) return c; } catch {}
-  }
-  return 'dsh'; // 回退到 PATH 中的 dsh 命令
-}
-const DSH_BIN = detectDshBin();
 const NODE_BIN = process.env.DSH_NODE || 'node';
+const DSH_LAUNCHER = resolveDshLauncher({ nodeBin: NODE_BIN });
 const TOOLBAR_H = 56;
+
+if (DSH_LAUNCHER.error) {
+  log('dsh launcher unavailable: ' + DSH_LAUNCHER.error);
+} else {
+  log(`dsh launcher: source=${DSH_LAUNCHER.source} command=${DSH_LAUNCHER.command} entry=${DSH_LAUNCHER.entrypoint}`);
+}
 
 let win = null;
 let statsView = null;
@@ -98,26 +73,46 @@ async function dshStatus() {
 async function startDsh() {
   if (startingDsh) return { ok: false, error: '已在启动中，请稍候' };
   if (await checkPort(1000)) return { ok: true, already: true };
+  if (DSH_LAUNCHER.error) return { ok: false, error: DSH_LAUNCHER.error };
   startingDsh = true;
   try {
-    dshProc = spawn(NODE_BIN, [DSH_BIN, 'web'], {
+    let processFailure = null;
+    let stderrTail = '';
+    const child = spawn(DSH_LAUNCHER.command, DSH_LAUNCHER.args, {
       cwd: process.env.DSH_CWD || require('os').homedir(),
       env: process.env,
       detached: true,
       windowsHide: true,
+      shell: DSH_LAUNCHER.shell,
       stdio: ['ignore', 'ignore', 'pipe']
     });
-    dshProc.stderr.on('data', (d) => log('dsh stderr: ' + String(d).slice(0, 300)));
-    dshProc.on('error', (e) => log('dsh spawn error: ' + e.message));
-    dshProc.on('exit', (code) => log('dsh exited code=' + code));
-    dshProc.unref();
-    log('dsh spawned pid=' + dshProc.pid);
+    dshProc = child;
+    child.stderr.on('data', (d) => {
+      const text = String(d);
+      stderrTail = (stderrTail + text).slice(-1600);
+      log('dsh stderr: ' + text.slice(0, 1200));
+    });
+    child.on('error', (e) => {
+      processFailure = '无法启动 DSH：' + e.message;
+      log('dsh spawn error: ' + e.message);
+    });
+    child.on('exit', (code) => {
+      if (dshProc === child) dshProc = null;
+      if (!processFailure) {
+        const detail = stderrTail.trim();
+        processFailure = `DSH 启动进程已退出（code=${code}）${detail ? `：${detail}` : ''}`;
+      }
+      log('dsh exited code=' + code);
+    });
+    child.unref();
+    log(`dsh spawned pid=${child.pid} source=${DSH_LAUNCHER.source}`);
     for (let i = 0; i < 60; i++) {
       await new Promise(r2 => setTimeout(r2, 1000));
       if (await checkPort(800)) {
         log('dsh web ready after ' + (i + 1) + 's');
         return { ok: true, already: false };
       }
+      if (processFailure) return { ok: false, error: processFailure };
     }
     return { ok: false, error: '启动超时（60 秒内未就绪）' };
   } catch (e) {
